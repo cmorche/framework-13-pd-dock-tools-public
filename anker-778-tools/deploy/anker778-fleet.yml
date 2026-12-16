@@ -1,0 +1,71 @@
+---
+- name: Enable Anker 778 (A83A9) fwupd DMC & compliance inventory across Linux fleet
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Ensure local fwupd quirks directory exists
+      ansible.builtin.file:
+        path: /var/lib/fwupd/quirks.d
+        state: directory
+        mode: "0755"
+
+    - name: Deploy Anker 778 ccgx_dmc fwupd quirk (291A:03A9)
+      ansible.builtin.copy:
+        src: ../anker-778.quirk
+        dest: /var/lib/fwupd/quirks.d/anker-778.quirk
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart fwupd
+
+    - name: Deploy udev uaccess rule for Anker 778 HID MCU (291A:83A9)
+      ansible.builtin.copy:
+        src: ../70-anker-778-hid.rules
+        dest: /etc/udev/rules.d/70-anker-778-hid.rules
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload udev hidraw
+
+    - name: Install Anker 778 compliance inventory script
+      ansible.builtin.copy:
+        src: ../anker778_inventory.py
+        dest: /usr/local/bin/anker778-inventory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Ensure Ansible local facts directory exists
+      ansible.builtin.file:
+        path: /etc/ansible/facts.d
+        state: directory
+        mode: "0755"
+
+    - name: Expose Anker 778 inventory as an Ansible local fact
+      ansible.builtin.file:
+        src: /usr/local/bin/anker778-inventory
+        dest: /etc/ansible/facts.d/anker778.fact
+        state: link
+
+    - name: Flush handlers before collecting compliance inventory
+      ansible.builtin.meta: flush_handlers
+
+    - name: Collect Anker 778 firmware compliance inventory
+      ansible.builtin.command: /usr/local/bin/anker778-inventory
+      register: anker778_inv
+      changed_when: false
+
+    - name: Display parsed dock firmware inventory
+      ansible.builtin.debug:
+        var: anker778_inv.stdout | from_json
+
+  handlers:
+    - name: Restart fwupd
+      ansible.builtin.systemd:
+        name: fwupd
+        state: restarted
+
+    - name: Reload udev hidraw
+      ansible.builtin.shell: udevadm control --reload-rules && udevadm trigger --action=change --subsystem-match=hidraw
+      changed_when: true

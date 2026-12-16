@@ -1,0 +1,4 @@
+[USB\VID_291A&PID_03A9]
+Plugin = ccgx_dmc
+Summary = Anker 778 Dock Management Controller
+RemoveDelay = 732000

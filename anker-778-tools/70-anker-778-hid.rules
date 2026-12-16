@@ -1,0 +1,2 @@
+# Grant local logged-in user access to Anker 778 (A83A9) HID MCU (291a:83a9)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="291a", ATTRS{idProduct}=="83a9", TAG+="uaccess"
