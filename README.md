@@ -1,5 +1,7 @@
 # Framework 13 PD Dock Tools
 
+> **Project Write-Up:** [16bit.io/framework-pd-dock-tools](https://16bit.io/framework-pd-dock-tools) &bull; **Upstream `fwupd` PR:** [fwupd/fwupd#11614](https://github.com/fwupd/fwupd/pull/11614)
+
 Hardware reverse-engineering report, Linux `fwupd` + HID management CLI, fleet compliance deployment pack, Framework Laptop 13 (`lilac`) EC USB-PD VDM power-button patch, and companion RP2040/ESP32-S3 + FUSB302B USB-C PD power-button firmware.
 
 ---
