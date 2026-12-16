@@ -50,3 +50,4 @@ jobs:
       - name: Verify EC patch integrity
         run: |
           git apply --stat framework-ec-vdm/0001-framework-dock-vdm-pwrbtn.patch
+          git apply --stat framework-ec-vdm/0002-hx20-hx30-dock-vdm-pwrbtn.patch

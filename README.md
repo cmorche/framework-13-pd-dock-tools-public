@@ -9,7 +9,8 @@ Hardware reverse-engineering report, Linux `fwupd` + HID management CLI, fleet c
 ```text
 .
 ├── docs/
-│   └── anker_778_inspection.md          # Full silicon, DROM, PCIe, USB, MST & MCU analysis
+│   ├── anker_778_inspection.md          # Full silicon, DROM, PCIe, USB, MST & MCU analysis
+│   └── framework_16_and_intel_port.md     # Framework 16 (lotus/tulip) & Intel (hx20/hx30) notes
 ├── anker-778-tools/
 │   ├── anker778_cli.py                  # Read-only HID (0x95) + fwupd DMC + sysfs inspector
 │   ├── anker778_inventory.py            # Fleet compliance JSON inventory & policy gate CLI
@@ -19,7 +20,8 @@ Hardware reverse-engineering report, Linux `fwupd` + HID management CLI, fleet c
 │       ├── anker778-fleet.yml           # Ansible playbook (fwupd quirk + udev + local facts)
 │       └── install-anker778-fleet.sh    # Standalone Fedora/RHEL/Debian/Ubuntu MDM installer
 ├── framework-ec-vdm/
-│   ├── 0001-framework-dock-vdm-pwrbtn.patch  # Framework EC (fwk-lilac-refresh) VDM patch
+│   ├── 0001-framework-dock-vdm-pwrbtn.patch  # Zephyr EC patch (lilac/azalea/lotus/tulip/marigold)
+│   ├── 0002-hx20-hx30-dock-vdm-pwrbtn.patch  # Intel 11th-13th Gen EC patch (hx20/hx30)
 │   ├── test_vdm_pwrbtn.c                # Host & Cortex-M4 unit test harness (7 tests)
 │   └── fusb302_pwrbtn/
 │       ├── fusb302_pwrbtn.ino           # RP2040 / ESP32-S3 + FUSB302B PD Alert & VDM sender
