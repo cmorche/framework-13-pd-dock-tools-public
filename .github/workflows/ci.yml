@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ARM Cortex-M4 toolchain and PyYAML
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi python3-yaml
+
+      - name: Syntax-check Python CLIs
+        run: |
+          python3 -m py_compile anker-778-tools/anker778_cli.py anker-778-tools/anker778_inventory.py
+
+      - name: Validate shell installer and Ansible playbook YAML
+        run: |
+          bash -n anker-778-tools/deploy/install-anker778-fleet.sh
+          python3 -c 'import yaml; yaml.safe_load(open("anker-778-tools/deploy/anker778-fleet.yml"))'
+
+      - name: Validate fwupd quirk format
+        run: |
+          grep -q '^\[USB\\VID_291A&PID_03A9\]$' anker-778-tools/anker-778.quirk
+          grep -q '^Plugin = ccgx_dmc$' anker-778-tools/anker-778.quirk
+
+      - name: Compile and run Framework EC VDM unit tests (x86_64)
+        run: |
+          gcc -Wall -Wextra -Werror framework-ec-vdm/test_vdm_pwrbtn.c -o /tmp/test_vdm_pwrbtn
+          /tmp/test_vdm_pwrbtn
+
+      - name: Cross-compile check for Nuvoton NPCX9M3F (ARM Cortex-M4)
+        run: |
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -Wall -Wextra -Werror -c framework-ec-vdm/test_vdm_pwrbtn.c -o /tmp/test_vdm_pwrbtn.o
+
+      - name: Verify EC patch integrity
+        run: |
+          git apply --stat framework-ec-vdm/0001-framework-dock-vdm-pwrbtn.patch
