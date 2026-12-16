@@ -21,7 +21,8 @@ jobs:
       - name: Install ARM Cortex-M4 toolchain and PyYAML
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi python3-yaml
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi
+          python3 -m pip install --quiet pyyaml
 
       - name: Syntax-check Python CLIs
         run: |
